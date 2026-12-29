@@ -188,7 +188,7 @@ class EnhancedAdminHeaderWidget extends StatelessWidget {
               Expanded(
                 child: _buildStatCard(
                   context,
-                  'Membri\nAbbonati',
+                  'Abbonati\nattivi',
                   '${stats['courseSubscribers'] ?? 0}',
                   Icons.sports_martial_arts,
                 ),

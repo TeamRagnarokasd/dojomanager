@@ -168,7 +168,7 @@ class _EnhancedAdminDashboardState extends State<EnhancedAdminDashboard>
           uniqueAnnualMembers.add(taxCode.toString());
         }
       }
-      final subscribedMembersCount = uniqueAnnualMembers.length;
+      int subscribedMembersCount = uniqueAnnualMembers.length;
 
       // Keep activeMemberships as same value for backward compat
       final activeMembersCount = subscribedMembersCount;
@@ -199,6 +199,16 @@ class _EnhancedAdminDashboardState extends State<EnhancedAdminDashboard>
         courseSubscribersCount = uniqueCourseMembers.length;
       } catch (e) {
         print('⚠️ Course subscribers query error: $e');
+      }
+
+      // Iscritti = iscrizione annuale pagata nella stagione; Abbonati attivi =
+      // corso pagato e ancora valido oggi. Regola unica lato database.
+      try {
+        final counts = await client.rpc('admin_member_counts');
+        subscribedMembersCount = (counts['iscritti'] as num).toInt();
+        courseSubscribersCount = (counts['abbonati_attivi'] as num).toInt();
+      } catch (e) {
+        print('⚠️ admin_member_counts RPC error: $e');
       }
 
       // --- Pending approvals: user_profiles with status='pending' (regardless of is_active) ---
