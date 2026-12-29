@@ -134,8 +134,15 @@ class _RealtimeStatisticsWidgetState extends State<RealtimeStatisticsWidget> {
         }
       }
 
-      final subscribedMembersCount = annualSubscriptionPersonIds.length;
-      final courseSubscribersCount = courseSubscriptionPersonIds.length;
+      int subscribedMembersCount = annualSubscriptionPersonIds.length;
+      int courseSubscribersCount = courseSubscriptionPersonIds.length;
+      try {
+        final counts = await client.rpc('admin_member_counts');
+        subscribedMembersCount = (counts['iscritti'] as num).toInt();
+        courseSubscribersCount = (counts['abbonati_attivi'] as num).toInt();
+      } catch (e) {
+        print('⚠️ admin_member_counts RPC error: $e');
+      }
 
       if (mounted) {
         setState(() {
@@ -242,7 +249,7 @@ class _RealtimeStatisticsWidgetState extends State<RealtimeStatisticsWidget> {
           _buildStatCard(
             context,
             icon: 'fitness_center',
-            label: 'Membri Abbonati',
+            label: 'Abbonati attivi',
             value: _statistics['course_subscribers'].toString(),
             color: Colors.orange,
           ),
